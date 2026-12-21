@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1
+
+- An update waits for the game you are playing to end before it installs.
+- The installer no longer carries folder names from the computer it was built on.
+
 ## 1.9.0 · Ultra Alpha
 
 - Signed updates from the latest published GitHub release are checked at startup.

@@ -1888,7 +1888,12 @@ fn main() {
                     let result: tauri_plugin_updater::Result<()> = async {
                         let updater = handle.updater_builder().timeout(Duration::from_secs(60)).build()?;
                         if let Some(update) = updater.check().await? {
-                            update.download_and_install(|_, _| {}, || {}).await?;
+                            let installer = update.download(|_, _| {}, || {}).await?;
+                            // Installing closes Vela: never while a game is starting or being played.
+                            while handle.state::<Arc<App>>().run.lock().unwrap().is_some() {
+                                let _ = tauri::async_runtime::spawn_blocking(|| thread::sleep(Duration::from_secs(5))).await;
+                            }
+                            update.install(installer)?;
                             handle.restart();
                         }
                         Ok(())
