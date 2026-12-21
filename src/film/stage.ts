@@ -2,6 +2,7 @@ import { call } from '../lib/api';
 import { drawArt, real } from '../lib/mock';
 import { applyLook, vela, type change } from '../lib/state.svelte';
 import type { Boot, Button } from '../lib/types';
+import { lang } from './words';
 
 // What every film shares. The screen in the picture is the real interface with
 // made-up games, in a frame of its own. A film is a list of cues, counted in
@@ -51,7 +52,7 @@ export function roll(frame: () => HTMLIFrameElement, cues: Cue[], onready: () =>
     vela.games = boot.games;
     vela.spot = vela.recent[0];
     applyLook({ theme: look.theme });
-    frame().src = `/?demo&theme=${look.theme}&layout=carousel&pack=${look.pack}&many=30&lang=en${real ? '&real' : ''}`;
+    frame().src = `/?demo&theme=${look.theme}&layout=carousel&pack=${look.pack}&many=30&lang=${lang}${real ? '&real' : ''}`;
     const until = performance.now() + 9000;
     while (!gone && performance.now() < until && !frame().contentDocument?.querySelector('main [data-nav] .cover img')) await wait(100);
     if (gone) return;

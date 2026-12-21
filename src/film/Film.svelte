@@ -8,6 +8,7 @@
   import Pad3D from './Pad3D.svelte';
   import Boat from './Boat.svelte';
   import { actor, over, roll, type Cue } from './stage';
+  import { said } from './words';
 
   // The wide films: the trailer, and a short one with the same pieces.
   let { id }: { id: string } = $props();
@@ -148,7 +149,7 @@
 <div class="film" style:--tint={tint} aria-hidden="true">
   <div class="sea"></div>
 
-  <Boat bind:this={boat} step={logo} first="Your PC, from the sofa." last={id === 'short' ? 'Free and open source, for Windows' : 'Free for Windows 10 and 11'} />
+  <Boat bind:this={boat} step={logo} first={said('Your PC, from the sofa.')} last={said(id === 'short' ? 'Free and open source, for Windows' : 'Free for Windows 10 and 11')} />
 
   <div class={['screen', pose]}>
     <div class={['cut', { shut: logo !== 'open' && logo !== 'away' }]} style:clip-path={cut || 'none'} style:transition="clip-path {glide}ms cubic-bezier(0.7, 0, 0.35, 1)">
@@ -179,8 +180,8 @@
   {#key say?.big}
     {#if say}
       <div class={['say', say.at]}>
-        <h1>{#each say.big.split(' ') as word, i}<span><i style:--i={i}>{word}</i></span>{' '}{/each}</h1>
-        {#if say.list}<p>{#each say.list as name, i}<span style:--i={i}>{name}</span>{/each}</p>{/if}
+        <h1>{#each said(say.big).split(' ') as word, i}<span><i style:--i={i}>{word}</i></span>{' '}{/each}</h1>
+        {#if say.list}<p>{#each say.list as name, i}<span style:--i={i}>{said(name)}</span>{/each}</p>{/if}
       </div>
     {/if}
   {/key}

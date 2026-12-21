@@ -50,10 +50,11 @@ export const famous = LIST.map(([title, source, app, color, hours, ago, missing]
 
 /** The one game whose own page is opened, with what its store says of it. */
 const badge = (id: string) => `${STORE}community_assets/images/apps/1245620/${id}.jpg`;
+const italian = new URLSearchParams(location.search).get('lang') === 'it';
 export const page = {
   details: {
-    short: 'An open world of ruins, castles and bosses that do not forgive. Go anywhere, on foot or on horseback.', about: '',
-    developers: ['FromSoftware'], publishers: ['Bandai Namco'], genres: ['Action', 'RPG'], features: ['Single-player', 'Online co-op', 'Achievements', 'Full controller support'],
+    short: italian ? 'Un mondo aperto di rovine, castelli e boss che non perdonano. Vai dove vuoi, a piedi o a cavallo.' : 'An open world of ruins, castles and bosses that do not forgive. Go anywhere, on foot or on horseback.', about: '',
+    developers: ['FromSoftware'], publishers: ['Bandai Namco'], genres: italian ? ['Azione', 'GDR'] : ['Action', 'RPG'], features: italian ? ['Giocatore singolo', 'Cooperativa online', 'Obiettivi', 'Supporto completo per il controller'] : ['Single-player', 'Online co-op', 'Achievements', 'Full controller support'],
     release: '2022-02-24', score: 94, minimum: '', needs: [], link: '',
     screenshots: ['943bf6fe62352757d9070c1d33e50b92fe8539f1', 'dcdac9e4b26ac0ee5248bfd2967d764fd00cdb42', '3c41384a24d86dddd58a8f61db77f9dc0bfda8b5', 'e0316c76f8197405c1312d072b84331dd735d60b', 'ef61b771ee6b269b1f0cb484233e07a0bfb5f81b', 'b1b91299d7e4b94201ac840aa64de54d9f5cb7f3'].map((id) => art(1245620, `ss_${id}.1920x1080.jpg`)),
   },

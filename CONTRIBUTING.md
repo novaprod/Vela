@@ -14,7 +14,7 @@ npm run tauri dev    # the real app
 
 Set `VELA_DATA_DIR` to an empty folder to try things without touching your own library. With it, Vela never registers itself at Windows startup.
 
-Useful addresses for the browser version: `/?theme=arcade`, `/?layout=mosaic`, `/?pack=retro`, `/?first` (welcome guide), `/?empty` (no games), `/?pad=playstation`.
+Useful addresses for the browser version: `/?theme=nero`, `/?layout=mosaic`, `/?pack=creamy`, `/?first` (welcome guide), `/?empty` (no games), `/?pad=playstation`.
 
 Before opening a pull request:
 
@@ -28,7 +28,7 @@ cd src-tauri; cargo test
 | Path | What it does |
 | --- | --- |
 | `src/screens` | One file for each screen |
-| `src/layouts` | The five Home layouts |
+| `src/layouts` | The nine Home layouts |
 | `src/styles/themes.css` | Theme colours and typography |
 | `src/lib/nav.ts` | Moving around with a controller |
 | `src/lib/i18n.ts` | Every text, in every language |

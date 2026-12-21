@@ -6,6 +6,7 @@
   import Pad3D from './Pad3D.svelte';
   import { sound } from './sfx';
   import { actor, over, roll, type Cue } from './stage';
+  import { lang, said } from './words';
 
   // Words, covers and the real interface, nothing drawn to look like something
   // else. A camera walks over the interface after whatever is chosen in it.
@@ -56,7 +57,7 @@
   }
   function walk(dt: number) {
     look();
-    const pull = 1 - Math.exp(-dt * shot.speed), W = innerWidth, H = innerHeight * (!tall ? 0.89 : pad ? 0.37 : 0.62);
+    const pull = 1 - Math.exp(-dt * shot.speed), W = innerWidth, H = innerHeight * (id === 'page' ? 1 : !tall ? 0.89 : pad ? 0.37 : 0.62);
     // Never past the edge of the interface.
     const keep = (v: number, half: number, all: number) => (half * 2 >= all ? all / 2 : Math.min(all - half, Math.max(half, v)));
     const x = keep(shot.x, W / 2 / shot.near, 1920), y = keep(shot.y, H / 2 / shot.near, 1080);
@@ -66,7 +67,7 @@
     world.style.transform = `translate(${W / 2 - eye.x * eye.near}px, ${H / 2 - eye.y * eye.near}px) scale(${eye.near})`;
   }
 
-  const say = (text: string, how: Words['how'] = 'top', more: Partial<Words> = {}) => (words = text ? { text, how, ...more } : null);
+  const say = (text: string, how: Words['how'] = 'top', more: Partial<Words> = {}) => (words = text ? { how, ...more, text: said(text), small: more.small && said(more.small) } : null);
   /** Only words on the screen, as large as they can be. */
   const big = (at: number, text: string, more: Partial<Words> = {}, hit: 'tick' | 'thump' | '' = 'tick'): Cue => [at, () => {
     view = 'none'; pad = false; hero = null; round = -1; step = 0;
@@ -92,7 +93,7 @@
     [at + 3, () => on.press('b')],
   ];
   const end = (at: number, line: string, long = 5.5): Cue[] => [
-    [at, () => { view = 'none'; pad = false; hero = null; pile = 'none'; say(''); last = line; sound('thump'); }],
+    [at, () => { view = 'none'; pad = false; hero = null; pile = 'none'; say(''); last = said(line); sound('thump'); }],
     [at + long, over],
   ];
   const close = 1.32;
@@ -170,6 +171,31 @@
       [30.8, () => { on.press('l1'); setTimeout(() => on.press('l1'), 300); aim(1.4, 'follow', false, 3); say('and play.'); }], [31.8, () => on.home()], ...play(33),
       ...end(37.5, 'a console menu for your PC.\nfree and open source.'),
     ],
+    // Someone showing what they are working on, and asking for help. Nothing is sold here.
+    reddit: [
+      [0, () => { view = 'vela'; aim(1.06); say('I’m making a console menu for Windows, as a personal project.', 'sub'); }], ...tap(2, 1.1, 'right', 'right', 'right'),
+      [7, () => (say('it opens full screen and you use it with a controller.', 'sub'))], ...tap(8, 1.1, 'left', 'left'),
+      [12.5, () => (say('it finds what you have installed from Steam, Epic, GOG, Xbox and a few others.', 'sub'), press('r1'), aim(1.15, 'follow', false, 3))], ...tap(14.5, 0.9, 'right', 'right', 'down', 'right'),
+      [20, () => (press('l1'), aim(1.06, 'follow', false, 3))], [20.7, () => on.home()],
+      [21.5, () => (say('each game has a page. it starts through its own launcher.', 'sub'), press('x'), aim(1.12, 'follow', false, 2.5))], ...tap(24, 1.3, 'down', 'down'), [27.5, () => press('b')],
+      [28.5, () => (say('the home button opens this menu, also over a game.', 'sub'), press('guide'), aim(1.12, 'follow', false, 3))], ...tap(30.5, 0.9, 'down', 'down', 'down'), [34, () => press('b')],
+      [35, () => { say('in other apps the controller moves the mouse, and this is the keyboard.', 'sub'); wake('keys'); view = 'keys'; aim(0.89, [960, 540]); }], ...tap(36.5, 0.6, 'right', 'a', 'up', 'left', 'a', 'down', 'a'),
+      [42, () => { say('layouts and themes can be changed.', 'sub'); wake('vela'); view = 'vela'; aim(1, [960, 540]); }],
+      ...(['mosaic', 'showcase', 'index'] as const).map((l, i): Cue => [42.8 + i * 2, () => on.look(l)]),
+      [49, () => { view = 'none'; say('it’s early, and I can’t test everything alone.', 'mid'); }],
+      [53.5, () => say('what I haven’t been able to try:\n\nDualSense and DualShock 4\nROG Ally, Legion Go and other handhelds\nvery large libraries', 'mid')],
+      [62, () => say('if you try it, tell me what breaks\nand what you would do differently.', 'mid')],
+      [67.5, () => say('Vela. free, MIT license, Rust and Svelte.\ngithub.com/novaprod/Vela', 'mid')],
+      [74, over],
+    ],
+    // The moving picture at the top of the README: it ends where it starts.
+    page: [
+      [0, () => { view = 'vela'; aim(1, [960, 540]); }], ...tap(1.2, 0.9, 'right', 'right', 'right'),
+      ...tap(5, 1.4, 'r1', 'right', 'down', 'right'), ...tap(10.4, 0.5, 'l1'), [11.2, () => on.home()],
+      [12.2, () => press('guide')], ...tap(13.4, 0.7, 'down', 'down'), [15.4, () => press('b')],
+      ...(['mosaic', 'showcase', 'grid', 'carousel'] as const).map((l, i): Cue => [16.6 + i * 1.7, () => on.look(l)]),
+      [22.6, () => on.home()], [24, over],
+    ],
     // One person explaining their thing.
     couch: [
       [0, () => say('if you came to PC from a console,', 'mid')],
@@ -210,17 +236,17 @@
       for (const [at, cue] of score) if (!at) cue();
       ready = true;
       if ((guide || keys) && view !== 'guide') wake('vela');
-    }, { theme: id === 'couch' ? 'notte' : 'nero', pack: 'creamy' });
+    }, { theme: id === 'couch' ? 'notte' : id === 'page' || id === 'reddit' ? 'maestrale' : 'nero', pack: 'creamy' });
     return () => (stop(), cancelAnimationFrame(run));
   });
 </script>
 
-<div class={['reel', { tall, light: words?.light, held: pad }]} aria-hidden="true">
+<div class={['reel', { page: id === 'page', tall, light: words?.light, held: pad }]} aria-hidden="true">
   <div class={['view', { shown: view !== 'none' }]}>
     <div class="world" bind:this={world}>
       <iframe class={{ off: view !== 'vela' }} bind:this={main} title="Vela"></iframe>
-      {#if id === 'steps'}<iframe class={{ off: view !== 'guide' }} bind:this={guide} title="Guide" src="/?demo&real&first&many=30&lang=en&theme=nero&pack=creamy"></iframe>{/if}
-      {#if id === 'hands'}<iframe class={{ off: view !== 'keys' }} bind:this={keys} title="Keyboard" src="/?demo&real&view=keyboard&lang=en&theme=nero&pack=creamy"></iframe>{/if}
+      {#if id === 'steps'}<iframe class={{ off: view !== 'guide' }} bind:this={guide} title="Guide" src="/?demo&real&first&many=30&lang={lang}&theme=nero&pack=creamy"></iframe>{/if}
+      {#if id === 'hands' || id === 'reddit'}<iframe class={{ off: view !== 'keys' }} bind:this={keys} title="Keyboard" src="/?demo&real&view=keyboard&lang={lang}&theme={id === 'reddit' ? 'maestrale' : 'nero'}&pack=creamy"></iframe>{/if}
     </div>
   </div>
 
@@ -241,8 +267,8 @@
   {#if step}
     <div class="step">
       <b>{step}</b>
-      <p>{['', 'download it.', 'open it.', 'grab your\ncontroller.'][step]}</p>
-      {#if step === 1}<small><i class={{ go: size > 0 }}></i>2.7 MB. about the size of a photo.</small>{/if}
+      <p>{said(['', 'download it.', 'open it.', 'grab your\ncontroller.'][step])}</p>
+      {#if step === 1}<small><i class={{ go: size > 0 }}></i>{said('3 MB. about the size of a photo.')}</small>{/if}
     </div>
   {/if}
 
@@ -273,7 +299,7 @@
   .tall .view { top: 30%; height: 62%; mask-image: linear-gradient(transparent, #000 9%, #000 88%, transparent); }
   .held .view { top: 26%; height: 37%; }
   /* Films lying down keep a strip under the picture for the words. */
-  .reel:not(.tall) .view { bottom: 11%; }
+  .reel:not(.tall, .page) .view { bottom: 11%; }
   .world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
   iframe.off { visibility: visible !important; opacity: 0; }
   iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; }
@@ -283,7 +309,7 @@
   .top { left: 7vw; right: 7vw; top: 12%; font-size: 10.4vw; }
   .mid { left: 7vw; right: 7vw; top: 50%; translate: 0 -50%; font-size: 7vw; font-weight: 650; }
   h1 small { display: block; position: absolute; bottom: calc(100% + 3vw); font-size: 5.6vw; font-weight: 650; letter-spacing: -0.03em; opacity: 0.55; }
-  .reel:not(.tall) .mid { font-size: 3.4vw; text-align: center; }
+  .reel:not(.tall) .mid { font-size: 3.2vw; line-height: 1.28; text-align: center; }
   .sub { left: 0; right: 0; bottom: 3.2%; text-align: center; font-size: 2.5vw; font-weight: 650; letter-spacing: -0.025em; }
   .reel:not(.tall) .fit { left: 0; text-align: center; }
 
