@@ -1,0 +1,107 @@
+/* 1rem is 16 px on a 1080p screen and grows with the screen, so the interface
+   keeps the same proportions on a laptop, a handheld and a 4K TV.            */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html {
+  --glow: 255 122 77;
+  --text: 1;
+  --case: none;
+  --art: none;
+  --veil: 86%;
+  --veil-to: 0%;
+  --ring-outset: 0.42rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --quick: 0.18s;
+  --slow: 0.42s;
+  /* Whole pixels, or most of the text would fall between two of them. */
+  font-size: round(down, min(100vh / 67.5, 100vw / 100) * var(--text), 1px);
+  color: var(--ink);
+  background: transparent;
+}
+html[data-motion='soft'] { --quick: 0.12s; --slow: 0.2s; }
+html[data-motion='off'] { --quick: 0s; --slow: 0s; }
+html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='off'] *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+
+html, body, #app { height: 100%; overflow: hidden; }
+body { font-family: var(--body), 'Segoe UI', sans-serif; font-size: 1.15rem; line-height: 1.4; user-select: none; background: transparent; }
+/* Keys park the cursor out of the way like the pad does; the mouse brings it back. */
+html:is([data-input='pad'], [data-input='key']), html:is([data-input='pad'], [data-input='key']) * { cursor: none !important; }
+/* Behind the full screen the page is opaque, so text can be smoothed with subpixels. */
+html[data-backdrop='solid'] { background: var(--bg); }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
+button:focus, [data-nav]:focus { outline: none; }
+img { display: block; }
+h1, h2, h3 { font-family: var(--display), 'Segoe UI', sans-serif; font-weight: var(--weight); letter-spacing: var(--tracking); text-transform: var(--case); line-height: 1.04; text-wrap: balance; }
+h1 { font-size: 3.6rem; }
+h2 { font-size: 1.7rem; }
+p { text-wrap: pretty; }
+
+.scroll { overflow: auto; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.dim { color: var(--dim); }
+.num { font-variant-numeric: tabular-nums; }
+.one { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Shared pieces ------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex; align-items: center; gap: 0.8rem;
+  min-height: 3.7rem; padding: 0.7rem 1.7rem;
+  border-radius: calc(var(--radius) * 0.9);
+  background: var(--panel); color: var(--ink);
+  font-weight: 650; font-size: 1.25rem; white-space: nowrap;
+  transition: background var(--quick), color var(--quick), transform var(--quick) var(--ease);
+}
+.btn:focus { background: var(--panel-up); }
+.btn:active { transform: scale(0.97); }
+.btn.main { background: var(--ink); color: var(--bg); }
+.btn.main:focus { background: var(--accent); color: var(--on-accent); }
+.btn.danger:focus { background: #c8283c; color: #fff; }
+
+.line {
+  display: flex; align-items: center; gap: 1.3rem; width: 100%;
+  min-height: 4.6rem; padding: 0.9rem 1.6rem;
+  border-radius: calc(var(--radius) * 0.8);
+  transition: background var(--quick);
+}
+.line:focus { background: var(--panel-up); }
+.line .grow { flex: 1; min-width: 0; }
+.line b { font-weight: 620; font-size: 1.3rem; display: block; }
+.line small { color: var(--dim); font-size: 1.05rem; display: block; }
+.switch { position: relative; width: 4rem; height: 2.2rem; flex: none; border-radius: 2rem; background: var(--line); transition: background var(--quick); }
+.switch::after { content: ''; position: absolute; top: 0.3rem; left: 0.3rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); transition: transform var(--quick) var(--ease), background var(--quick); }
+.switch.yes { background: var(--accent); }
+.switch.yes::after { transform: translateX(1.8rem); background: var(--on-accent); }
+
+.page { position: absolute; inset: 0; padding: calc(8.4rem + var(--tabs, 0rem)) 5.5rem 5.6rem; }
+
+/* Page changes ---------------------------------------------------------------- */
+
+::view-transition-group(*) { animation-duration: var(--slow); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(var(--slow) * 0.8); animation-timing-function: var(--ease); }
+[data-way='right']::view-transition-old(screen) { animation: leave-left var(--slow) var(--ease) both; }
+[data-way='right']::view-transition-new(screen) { animation: come-right var(--slow) var(--ease) both; }
+[data-way='left']::view-transition-old(screen) { animation: leave-right var(--slow) var(--ease) both; }
+[data-way='left']::view-transition-new(screen) { animation: come-left var(--slow) var(--ease) both; }
+/* A game's page is a sheet: room and screen travel as one, and what was there is
+   covered exactly where the sheet's edge is, dimmed a little as it goes. */
+[data-way='up'], [data-way='down'] { --sheet: calc(var(--slow) * 1.45); --glide: cubic-bezier(0.22, 0.9, 0.24, 1); }
+[data-way='up']::view-transition-new(room), [data-way='up']::view-transition-new(screen) { animation: come-up var(--sheet) var(--glide) both; }
+[data-way='up']::view-transition-old(room) { animation: step-back var(--sheet) var(--glide) both; }
+[data-way='up']::view-transition-old(screen) { animation: step-back var(--sheet) var(--glide) both, covered var(--sheet) var(--glide) both; }
+[data-way='down']::view-transition-old(room), [data-way='down']::view-transition-old(screen) { z-index: 1; animation: come-up calc(var(--sheet) * 0.8) var(--glide) reverse both; animation-timing-function: cubic-bezier(0.76, 0, 0.78, 0.1); }
+[data-way='down']::view-transition-new(room) { animation: step-back calc(var(--sheet) * 0.8) var(--glide) reverse both; animation-timing-function: cubic-bezier(0.76, 0, 0.78, 0.1); }
+[data-way='down']::view-transition-new(screen) { animation: step-back calc(var(--sheet) * 0.8) reverse both, covered calc(var(--sheet) * 0.8) reverse both; animation-timing-function: cubic-bezier(0.76, 0, 0.78, 0.1); }
+[data-way='up']::view-transition-group(*), [data-way='down']::view-transition-group(*) { animation-duration: var(--sheet); }
+@keyframes come-up { from { transform: translateY(100%); clip-path: inset(0 round 3rem 3rem 0 0); } to { clip-path: inset(0 round 0rem 0rem 0 0); } }
+@keyframes covered { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes step-back { to { opacity: 0.35; } }
+@keyframes leave-left { to { transform: translateX(-6rem); opacity: 0; } }
+@keyframes leave-right { to { transform: translateX(6rem); opacity: 0; } }
+@keyframes come-right { from { transform: translateX(6rem); opacity: 0; } }
+@keyframes come-left { from { transform: translateX(-6rem); opacity: 0; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(1.6rem); } }
+@keyframes spin { to { rotate: 360deg; } }

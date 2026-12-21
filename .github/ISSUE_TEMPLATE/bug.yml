@@ -1,0 +1,30 @@
+name: Something does not work
+description: Tell us what happened
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: pad
+    attributes:
+      label: Controller
+      options: [Xbox or compatible, DualSense, DualShock 4, Other, Keyboard and mouse]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Vela version
+      description: Settings, then About
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game and store, if it is about one
+      placeholder: Game name, Steam

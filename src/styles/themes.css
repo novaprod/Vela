@@ -1,0 +1,127 @@
+/* A theme is a list of values. To make a new one, copy a block, change the
+   name and add it to THEMES in lib/catalog.ts. `--glow` is the colour of the
+   game in the spotlight, as "r g b": use it or ignore it.
+   Each theme has one idea and no decoration: the games are the picture.      */
+
+/* Vela: the room takes the colour of the game in the spotlight. */
+[data-theme='maestrale'] {
+  --bg: #0a1416;
+  --ink: #f5f0e6;
+  --dim: #a9b5b3;
+  --panel: rgb(233 244 240 / 0.075);
+  --panel-up: rgb(233 244 240 / 0.15);
+  --solid: #132124;
+  --line: rgb(233 244 240 / 0.13);
+  --accent: color-mix(in oklab, rgb(var(--glow)) 70%, #fff);
+  --on-accent: #0a1416;
+  --ring: #f5f0e6;
+  --radius: 1rem;
+  --display: 'Bricolage Grotesque Variable';
+  --body: 'Figtree Variable';
+  --weight: 750;
+  --tracking: -0.025em;
+  --scene: radial-gradient(70rem 50rem at 82% 0%, rgb(var(--glow) / 0.2), transparent 70%), radial-gradient(60rem 40rem at 0% 100%, rgb(var(--glow) / 0.09), transparent 70%);
+}
+
+/* Deep water, light from far above. */
+[data-theme='abisso'] {
+  --bg: #02131f;
+  --ink: #e2f6f7;
+  --dim: #86b2bb;
+  --panel: rgb(125 222 230 / 0.08);
+  --panel-up: rgb(125 222 230 / 0.18);
+  --solid: #06212f;
+  --line: rgb(125 222 230 / 0.16);
+  --accent: #5fe3d0;
+  --on-accent: #02131f;
+  --ring: #a8fff0;
+  --radius: 2rem;
+  --display: 'Bricolage Grotesque Variable';
+  --body: 'Figtree Variable';
+  --weight: 500;
+  --tracking: -0.02em;
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(62rem 30rem at 30% -10%, rgb(128 222 226 / 0.2), transparent 72%), radial-gradient(84rem 46rem at 52% -20%, rgb(70 180 196 / 0.24), transparent 74%), linear-gradient(180deg, #08394a 0%, #042636 42%, #010c15 100%);
+}
+
+/* The sky a quarter of an hour after sunset: only light, nothing drawn. */
+[data-theme='tramonto'] {
+  --bg: #131a24;
+  --ink: #f6efe6;
+  --dim: #b7bcc3;
+  --panel: rgb(236 226 214 / 0.085);
+  --panel-up: rgb(236 226 214 / 0.18);
+  --solid: #1d2531;
+  --line: rgb(236 226 214 / 0.15);
+  --accent: #f0b48a;
+  --on-accent: #22170f;
+  --ring: #fbe3cf;
+  --radius: 0.9rem;
+  --display: 'Outfit Variable';
+  --body: 'Figtree Variable';
+  --weight: 560;
+  --tracking: -0.025em;
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, #10161f 0%, #18202b 38%, #29303b 60%, #4a4148 76%, #7d5a4f 90%, #a06e55 100%);
+}
+
+/* Pure black, for OLED screens and dark rooms. White is the only colour. */
+[data-theme='nero'] {
+  --bg: #000;
+  --ink: #fff;
+  --dim: #a3a3a3;
+  --panel: #111;
+  --panel-up: #262626;
+  --solid: #0a0a0a;
+  --line: #2b2b2b;
+  --soft: 0.14;
+  --accent: #fff;
+  --on-accent: #000;
+  --ring: #fff;
+  --radius: 0.45rem;
+  --display: 'Gabarito Variable';
+  --body: 'Figtree Variable';
+  --weight: 800;
+  --tracking: -0.02em;
+  --scene: #000;
+}
+
+/* A console at night: deep blue, white selection. */
+[data-theme='notte'] {
+  --bg: #061430;
+  --ink: #f3f7ff;
+  --dim: #a9b8d8;
+  --panel: rgb(170 196 255 / 0.09);
+  --panel-up: rgb(170 196 255 / 0.2);
+  --solid: #0a1d42;
+  --line: rgb(170 196 255 / 0.17);
+  --soft: 0.16;
+  --accent: #fff;
+  --on-accent: #061430;
+  --ring: #fff;
+  --radius: 0.7rem;
+  --display: 'Outfit Variable';
+  --body: 'Figtree Variable';
+  --weight: 600;
+  --tracking: -0.02em;
+  --scene: linear-gradient(180deg, #0c2a62 0%, #08193b 46%, #040d22 100%);
+}
+
+/* The game itself is the room: its picture fills the screen. */
+[data-theme='arte'] {
+  --bg: #0b0b0d;
+  --ink: #fff;
+  --dim: #c4c4c8;
+  --panel: rgb(255 255 255 / 0.1);
+  --panel-up: rgb(255 255 255 / 0.22);
+  --solid: #141417;
+  --line: rgb(255 255 255 / 0.16);
+  --accent: #fff;
+  --on-accent: #0b0b0d;
+  --ring: #fff;
+  --radius: 0.8rem;
+  --display: 'Bricolage Grotesque Variable';
+  --body: 'Figtree Variable';
+  --weight: 750;
+  --tracking: -0.025em;
+  --veil: 70%;
+  --scene: radial-gradient(90rem 60rem at 70% 0%, rgb(var(--glow) / 0.22), transparent 70%), #0b0b0d;
+}

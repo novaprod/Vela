@@ -1,0 +1,11 @@
+name: Idea
+description: Suggest something that would make Vela better
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Describe the moment you missed it, not only the feature.
+    validations:
+      required: true

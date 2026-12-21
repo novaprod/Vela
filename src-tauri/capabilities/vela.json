@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "vela",
+  "description": "Vela's own windows. Web apps opened by Vela get no access to the system.",
+  "windows": ["main", "overlay", "keyboard"],
+  "permissions": ["core:event:default"]
+}
