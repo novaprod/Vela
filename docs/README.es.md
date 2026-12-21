@@ -9,7 +9,7 @@
 
 ### Convierte tu PC con Windows en una consola.
 
-Un lanzador de juegos gratuito y de código abierto que reúne tus juegos de Steam, Epic Games, GOG y Xbox<br>en una sola pantalla. Toma el mando, elige un juego y juega.
+Un lanzador de juegos gratuito y de código abierto para el sofá: tus juegos de Steam, Epic, GOG, Xbox, EA,<br>Ubisoft y Battle.net en una sola pantalla. Toma el mando, elige un juego y juega.
 
 <a href="https://github.com/novaprod/Vela/releases/latest/download/Vela-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="images/download-dark.png"><img src="images/download-light.png" width="300" alt="Download Vela for Windows"></picture></a>
 
@@ -19,7 +19,7 @@ Windows 10 y 11 · 3 MB · Sin cuenta · [MIT](../LICENSE)
 
 [English](../README.md) · [Italiano](README.it.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt-BR.md)
 
-<img src="images/vela.webp" width="100%" alt="Vela in use: browsing games with a controller, the library, the Home menu and four home screen layouts">
+<img src="images/vela.webp" width="100%" alt="Vela, a console-style game launcher for Windows, used with a controller: the home screen, the library, the Home menu and four layouts">
 
 </div>
 
@@ -83,7 +83,7 @@ Vela busca una versión nueva cada vez que se inicia y la instala sola. Las actu
 | **PlayStation** | DualSense y DualShock 4, por USB o Bluetooth. La compatibilidad es experimental: [cuéntanos cómo va el tuyo](https://github.com/novaprod/Vela/issues) |
 | **Idiomas** | La aplicación está en inglés y en italiano |
 
-## Preguntas
+## Preguntas frecuentes
 
 <details>
 <summary><b>¿En qué se diferencia de Steam Big Picture?</b></summary>
@@ -107,14 +107,35 @@ La interfaz es una "10-foot UI", pensada para leerse de lejos, y se ajusta al ta
 </details>
 
 <details>
-<summary><b>¿Qué envía a internet?</b></summary>
+<summary><b>¿De verdad es gratis?</b></summary>
 <br>
 
-Tus juegos, horas de juego y ajustes se quedan en tu PC, y no hay ningún rastreo. Para mostrar portadas e información, Vela consulta Steam y GOG, y a veces Wikipedia y Bing si falta una imagen, enviando solo el título del juego o su código en la tienda. Puedes desactivarlo en los ajustes. Al iniciarse también pregunta a GitHub si hay una versión nueva.
+Sí. Vela es gratuito y de código abierto, sin suscripción, sin anuncios y sin cuenta.
 </details>
 
 <details>
-<summary><b>El botón Home también abre la Xbox Game Bar</b></summary>
+<summary><b>¿Funciona con emuladores?</b></summary>
+<br>
+
+Puedes añadir un emulador a mano, como cualquier otro programa, y Vela lo muestra y lo abre. No busca ROM ni muestra los juegos que hay dentro de un emulador.
+</details>
+
+<details>
+<summary><b>¿Funciona en la Steam Deck?</b></summary>
+<br>
+
+No con SteamOS, que ya tiene su propio modo de juego. Vela es para Windows 10 y 11.
+</details>
+
+<details>
+<summary><b>¿Recopila mis datos?</b></summary>
+<br>
+
+No. Tus juegos, horas de juego y ajustes se quedan en tu PC, y no hay ningún rastreo. Para mostrar portadas e información, Vela consulta Steam y GOG, y a veces Wikipedia y Bing si falta una imagen, enviando solo el título del juego o su código en la tienda. Puedes desactivarlo en los ajustes. Al iniciarse también pregunta a GitHub si hay una versión nueva.
+</details>
+
+<details>
+<summary><b>El botón Home también abre la Xbox Game Bar. ¿Cómo lo evito?</b></summary>
 <br>
 
 Activa *Settings, Controller, Home button opens only Vela*.

@@ -9,7 +9,7 @@
 
 ### Turn your Windows PC into a console.
 
-A free, open source game launcher that puts your Steam, Epic Games, GOG and Xbox games<br>on one home screen. Pick up your controller, choose a game, play.
+A free, open source game launcher for the couch: your Steam, Epic, GOG, Xbox, EA, Ubisoft<br>and Battle.net games on one home screen. Pick up your controller, choose a game, play.
 
 <a href="https://github.com/novaprod/Vela/releases/latest/download/Vela-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/download-dark.png"><img src="docs/images/download-light.png" width="300" alt="Download Vela for Windows"></picture></a>
 
@@ -19,7 +19,7 @@ Windows 10 and 11 · 3 MB · No account · [MIT](LICENSE)
 
 **English** · [Italiano](docs/README.it.md) · [Español](docs/README.es.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Português](docs/README.pt-BR.md)
 
-<img src="docs/images/vela.webp" width="100%" alt="Vela in use: browsing games with a controller, the library, the Home menu and four home screen layouts">
+<img src="docs/images/vela.webp" width="100%" alt="Vela, a console-style game launcher for Windows, used with a controller: the home screen, the library, the Home menu and four layouts">
 
 </div>
 
@@ -83,17 +83,17 @@ Vela looks for a new version each time it starts and installs it by itself. Upda
 | **PlayStation** | DualSense and DualShock 4, by USB or Bluetooth. Support is experimental: [tell us how yours behaves](https://github.com/novaprod/Vela/issues) |
 | **Languages** | The app is in English and Italian |
 
-## Questions
+## FAQ
 
 <details>
-<summary><b>How is it different from Steam Big Picture?</b></summary>
+<summary><b>How is it different from Steam Big Picture Mode?</b></summary>
 <br>
 
 Big Picture is made around your Steam library, and you add other games to it by hand. Vela starts from all your stores. Games still open through their own launcher, so achievements, cloud saves and friends keep working.
 </details>
 
 <details>
-<summary><b>Is it an alternative to Playnite?</b></summary>
+<summary><b>Is it a Playnite alternative?</b></summary>
 <br>
 
 It depends on what you want. Playnite is an excellent library manager, with add-ons and a lot to configure. Vela does less and needs no setup: it is a console home screen, and the controller is enough for all of it.
@@ -107,14 +107,35 @@ The interface is a "10-foot UI", made to be read from a distance, and it follows
 </details>
 
 <details>
-<summary><b>What does it send online?</b></summary>
+<summary><b>Is it really free?</b></summary>
 <br>
 
-Your games, play time and settings stay on your PC, and there is no tracking. To show covers and information Vela asks Steam and GOG, and sometimes Wikipedia and Bing for a missing picture, sending only the title of the game or its store ID. You can turn this off in the settings. At startup it also asks GitHub if there is a new version.
+Yes. Vela is free and open source, with no subscription, no ads and no account.
 </details>
 
 <details>
-<summary><b>The Home button also opens the Xbox Game Bar</b></summary>
+<summary><b>Does it work with emulators?</b></summary>
+<br>
+
+You can add an emulator by hand, like any other program, and Vela shows it and opens it. It does not look for ROMs or list the games inside an emulator.
+</details>
+
+<details>
+<summary><b>Does it work on the Steam Deck?</b></summary>
+<br>
+
+Not on SteamOS, which already has its own Gaming Mode. Vela is for Windows 10 and 11.
+</details>
+
+<details>
+<summary><b>Does it collect my data?</b></summary>
+<br>
+
+No. Your games, play time and settings stay on your PC, and there is no tracking. To show covers and information Vela asks Steam and GOG, and sometimes Wikipedia and Bing for a missing picture, sending only the title of the game or its store ID. You can turn this off in the settings. At startup it also asks GitHub if there is a new version.
+</details>
+
+<details>
+<summary><b>The Home button also opens the Xbox Game Bar. How do I stop it?</b></summary>
 <br>
 
 Turn on *Settings, Controller, Home button opens only Vela*.
