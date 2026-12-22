@@ -1,6 +1,6 @@
 [package]
 name = "vela"
-version = "1.9.1"
+version = "1.9.2"
 description = "A console-style game launcher for Windows"
 authors = ["Vela contributors"]
 license = "MIT"
@@ -10,6 +10,16 @@ rust-version = "1.80"
 [[bin]]
 name = "Vela"
 path = "src/main.rs"
+
+[features]
+default = ["updater"]
+# Vela looks for new versions on GitHub and installs them by itself.
+updater = ["dep:tauri-plugin-updater"]
+# The package for the Microsoft Store: the Store updates it, and what Vela opens
+# starts from the desktop, outside the package. Build it without the updater.
+store = []
+# Writes the keys held on the keyboard in the diary. Never in a published build.
+diary-keys = []
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -26,12 +36,15 @@ hidapi = { version = "2", default-features = false, features = ["windows-native"
 ureq = { version = "2", features = ["json"] }
 base64 = "0.22"
 wmi = "0.14"
-tauri-plugin-updater = "2"
+tauri-plugin-updater = { version = "2", optional = true }
 
 [dependencies.windows]
 version = "0.58"
 features = [
   "implement",
+  "ApplicationModel",
+  "ApplicationModel_Activation",
+  "Foundation",
   "Gaming_Input",
   "Foundation_Collections",
   "Win32_System_WinRT",
@@ -50,6 +63,7 @@ features = [
   "Win32_System_Com_StructuredStorage",
   "Win32_System_Diagnostics_ToolHelp",
   "Win32_System_LibraryLoader",
+  "Win32_System_Ole",
   "Win32_System_Power",
   "Win32_System_ProcessStatus",
   "Win32_System_Shutdown",

@@ -1851,6 +1851,8 @@ fn main() {
     let shared = Arc::new(App::new());
     let pictures = shared.clone();
     let background = std::env::args().any(|a| a == "--background");
+    #[cfg(feature = "store")]
+    let background = background || system::started_at_login() && !shared.settings.lock().unwrap().open_at_login;
 
     let mut builder = tauri::Builder::default();
     // Two copies would both answer to the controller. Test copies are on their own.
@@ -1861,8 +1863,12 @@ fn main() {
             }
         }));
     }
+    // The Microsoft Store updates its own copy.
+    #[cfg(feature = "updater")]
+    {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    }
     builder
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .manage(shared.clone())
         .register_asynchronous_uri_scheme_protocol("art", move |_, request, responder| {
@@ -1881,6 +1887,7 @@ fn main() {
             if !background || !shared.stays_in_background() {
                 shared.show("shell");
             }
+            #[cfg(feature = "updater")]
             if !cfg!(debug_assertions) && std::env::var_os("VELA_DATA_DIR").is_none() {
                 let handle = tauri.handle().clone();
                 tauri::async_runtime::spawn(async move {
