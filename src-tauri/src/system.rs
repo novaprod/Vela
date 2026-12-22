@@ -8,7 +8,7 @@ use std::{
     sync::{Mutex, OnceLock},
 };
 #[cfg(feature = "store")]
-use windows::ApplicationModel::StartupTask;
+use windows::ApplicationModel::{StartupTask, StartupTaskState};
 use windows::{
     core::{s, Interface, GUID, HRESULT, HSTRING, PCWSTR},
     Win32::{
@@ -369,7 +369,11 @@ pub fn set_game_bar_uses_guide(on: bool) -> Res<()> {
 pub fn set_autostart(args: Option<&str>) -> Res<()> {
     let task = StartupTask::GetAsync(&HSTRING::from("Vela")).and_then(|t| t.get()).map_err(text)?;
     match args {
-        Some(_) => task.RequestEnableAsync().and_then(|t| t.get()).map(drop).map_err(text),
+        // Windows says no without an error when the player turned it off there.
+        Some(_) => match task.RequestEnableAsync().and_then(|t| t.get()).map_err(text)? {
+            StartupTaskState::Enabled | StartupTaskState::EnabledByPolicy => Ok(()),
+            _ => Err("startup".into()),
+        },
         None => task.Disable().map_err(text),
     }
 }
@@ -400,6 +404,19 @@ pub fn set_autostart(args: Option<&str>) -> Res<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Run from inside an installed package: only there Windows knows the task.
+    #[test]
+    #[cfg(feature = "store")]
+    #[ignore = "changes the startup apps of the package"]
+    fn a_store_app_starts_with_windows_only_when_asked() {
+        let state = || StartupTask::GetAsync(&HSTRING::from("Vela")).unwrap().get().unwrap().State().unwrap();
+        set_autostart(Some("--background")).unwrap();
+        assert_eq!(state(), StartupTaskState::Enabled);
+        set_autostart(None).unwrap();
+        assert_eq!(state(), StartupTaskState::Disabled);
+        assert!(!started_at_login());
+    }
 
     #[test]
     #[ignore = "reads this computer"]

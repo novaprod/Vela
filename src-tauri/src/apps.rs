@@ -613,7 +613,7 @@ mod tests {
     #[cfg(feature = "store")]
     #[ignore = "opens a program through the desktop"]
     fn what_a_store_app_opens_is_outside_its_package() {
-        let out = std::env::var("VELA_OUTSIDE").unwrap();
+        let out = format!(r"{}\VelaOutside.txt", std::env::var("APPDATA").unwrap());
         assert!(start(r"C:\Windows\System32\cmd.exe", &format!("/c cd > \"{out}\""), r"C:\Windows"));
         assert!(can_open("https://example.org") && can_open("ms-settings:display") && can_open("shell:AppsFolder\\One!App"));
         assert!(!can_open("nobody-has-this:1") && !can_open(r"C:\nothing\here.exe"));
