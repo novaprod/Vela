@@ -852,7 +852,14 @@ fn save_settings(app: Shared, mut settings: Settings) -> Result<(), String> {
         } else {
             None
         };
-        system::set_autostart(mode)?;
+        if let Err(e) = system::set_autostart(mode) {
+            // What the settings show is what Windows does.
+            let mut slot = app.settings.lock().unwrap();
+            slot.open_at_login = false;
+            slot.open_on_pad = false;
+            let _ = store::write_json(&app.data.join("settings.json"), &*slot);
+            return Err(e);
+        }
     }
     Ok(())
 }

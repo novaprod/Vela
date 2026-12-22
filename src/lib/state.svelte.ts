@@ -491,7 +491,13 @@ function save(): void {
     while (newest) {
       const picture = newest;
       newest = null;
-      await quiet('save_settings', { settings: picture });
+      await call('save_settings', { settings: picture }).catch((error) => {
+        console.warn('save_settings', error);
+        if (error !== 'startup') return;
+        // Windows keeps Vela out of its startup apps: the switches go back off.
+        Object.assign(vela.settings, { openAtLogin: false, openOnPad: false });
+        say(t('startupBlocked'));
+      });
     }
     saving = false;
   })();
