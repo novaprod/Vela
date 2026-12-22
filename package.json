@@ -1,7 +1,7 @@
 {
   "name": "vela",
   "private": true,
-  "version": "1.9.1",
+  "version": "1.9.2",
   "description": "A console-style game launcher for Windows. One home for Steam, Epic, GOG, Ubisoft, EA, Riot and more, made for the couch and the controller.",
   "license": "MIT",
   "type": "module",

@@ -7,6 +7,8 @@ use std::{
     process::Command,
     sync::{Mutex, OnceLock},
 };
+#[cfg(feature = "store")]
+use windows::ApplicationModel::StartupTask;
 use windows::{
     core::{s, Interface, GUID, HRESULT, HSTRING, PCWSTR},
     Win32::{
@@ -332,6 +334,7 @@ pub fn settings_page(page: &str) -> Option<&'static str> {
         "update" => "ms-settings:windowsupdate",
         "storage" => "ms-settings:storagesense",
         "uninstall" => "ms-settings:appsfeatures",
+        "gamebar" => "ms-settings:gaming-gamebar",
         _ => return None,
     })
 }
@@ -347,12 +350,39 @@ pub fn game_bar_uses_guide() -> bool {
         .unwrap_or(true)
 }
 
+/// A Store app cannot change this for the rest of Windows, only for itself: the
+/// player turns it off on the page of Windows Settings that has it.
+#[cfg(feature = "store")]
+pub fn set_game_bar_uses_guide(_: bool) -> Res<()> {
+    Err("windows".into())
+}
+
+#[cfg(not(feature = "store"))]
 pub fn set_game_bar_uses_guide(on: bool) -> Res<()> {
     let (key, _) = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER).create_subkey(GAME_BAR).map_err(text)?;
     key.set_value("UseNexusForGameBarEnabled", &(on as u32)).map_err(text)
 }
 
+/// Starts Vela with Windows, as a startup app of its package. The player can
+/// also turn it off in Windows Settings, and then only Windows turns it back on.
+#[cfg(feature = "store")]
+pub fn set_autostart(args: Option<&str>) -> Res<()> {
+    let task = StartupTask::GetAsync(&HSTRING::from("Vela")).and_then(|t| t.get()).map_err(text)?;
+    match args {
+        Some(_) => task.RequestEnableAsync().and_then(|t| t.get()).map(drop).map_err(text),
+        None => task.Disable().map_err(text),
+    }
+}
+
+/// Windows started Vela at login. A startup app of a package gets no arguments.
+#[cfg(feature = "store")]
+pub fn started_at_login() -> bool {
+    use windows::ApplicationModel::{Activation::ActivationKind, AppInstance};
+    AppInstance::GetActivatedEventArgs().and_then(|a| a.Kind()).is_ok_and(|k| k == ActivationKind::StartupTask)
+}
+
 /// Starts Vela with Windows. `None` removes it.
+#[cfg(not(feature = "store"))]
 pub fn set_autostart(args: Option<&str>) -> Res<()> {
     let (key, _) = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER).create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run").map_err(text)?;
     match args {

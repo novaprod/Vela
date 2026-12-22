@@ -9,9 +9,7 @@ use crate::{
 use serde::Serialize;
 use std::{
     collections::{HashMap, HashSet},
-    os::windows::process::CommandExt,
     path::Path,
-    process::Command,
     sync::{
         atomic::{AtomicU64, Ordering},
         Arc,
@@ -150,6 +148,53 @@ fn start_program(target: &str, args: &[String], cwd: Option<&str>, env: &[(Strin
     if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe")) {
         return apps::open(target).then_some(()).ok_or_else(|| "open".into());
     }
+    // From the Store package only the desktop can start a game outside of it.
+    // Variables for the game cannot travel that way; no store needs them.
+    #[cfg(feature = "store")]
+    {
+        let folder = cwd.filter(|d| Path::new(d).is_dir()).map(Path::new).or(path.parent()).unwrap_or(path).to_string_lossy();
+        if !env.is_empty() {
+            return Err("environment".into());
+        }
+        return apps::start(target, &command_line(args), &folder).then_some(()).ok_or_else(|| "open".into());
+    }
+    #[cfg(not(feature = "store"))]
+    start_directly(path, target, args, cwd, env)
+}
+
+/// Arguments as one line, quoted the way Windows programs take them apart.
+#[cfg(any(feature = "store", test))]
+fn command_line(args: &[String]) -> String {
+    let quoted = |text: &str| {
+        let mut out = String::from("\"");
+        let mut slashes = 0;
+        for c in text.chars() {
+            match c {
+                '\\' => slashes += 1,
+                '"' => {
+                    // Slashes before a quote count double, and the quote needs its own.
+                    out.push_str(&"\\".repeat(slashes + 1));
+                    slashes = 0;
+                }
+                _ => slashes = 0,
+            }
+            out.push(c);
+        }
+        out.push_str(&"\\".repeat(slashes));
+        out.push('"');
+        out
+    };
+    let one = |arg: &String| match arg.split_once('=') {
+        Some((name, value)) if value.contains(' ') && name.starts_with("--") => format!("{name}=\"{value}\""),
+        _ if arg.is_empty() || arg.contains([' ', '\t', '"']) => quoted(arg),
+        _ => arg.clone(),
+    };
+    args.iter().map(one).collect::<Vec<_>>().join(" ")
+}
+
+#[cfg(not(feature = "store"))]
+fn start_directly(path: &Path, target: &str, args: &[String], cwd: Option<&str>, env: &[(String, String)]) -> Result<(), String> {
+    use std::{os::windows::process::CommandExt, process::Command};
     let mut command = Command::new(path);
     for arg in args {
         // Battle.net reads its option only when the quotes sit inside: --exec="launch Pro"
@@ -628,6 +673,16 @@ fn take_front(app: &App, was: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arguments_become_one_line_windows_reads_back() {
+        let line = |args: &[&str]| command_line(&args.iter().map(|a| a.to_string()).collect::<Vec<_>>());
+        assert_eq!(line(&["-a", "b c", ""]), r#"-a "b c" """#);
+        // Battle.net wants the quotes inside the option.
+        assert_eq!(line(&["--exec=launch Pro"]), r#"--exec="launch Pro""#);
+        assert_eq!(line(&[r#"say "hi""#, r"C:\My Games\"]), r#""say \"hi\"" "C:\My Games\\""#);
+        assert_eq!(line(&[]), "");
+    }
 
     fn proc(pid: u32, parent: u32, path: &str) -> Proc {
         let name = Path::new(path).file_name().map(|n| n.to_string_lossy().into_owned().to_lowercase()).unwrap_or_default();

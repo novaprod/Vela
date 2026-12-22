@@ -76,12 +76,20 @@ impl Cursor {
     }
 }
 
-/// The keys held down and where the pointer is, for the diary.
+/// Where the pointer is, for the diary. Only a build made on purpose to hunt a
+/// problem also looks at the keyboard: a published Vela never does.
 pub fn held() -> String {
     let mut p = POINT::default();
     let _ = unsafe { GetCursorPos(&mut p) };
-    let keys: Vec<String> = (0x01..0xFFu16).filter(|vk| unsafe { GetAsyncKeyState(*vk as i32) } < 0).map(|vk| format!("{vk:#x}")).collect();
-    format!("tastiera [{}], puntatore {},{}", keys.join(" "), p.x, p.y)
+    #[cfg(feature = "diary-keys")]
+    let keys = {
+        use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+        let held: Vec<String> = (0x01..0xFFu16).filter(|vk| unsafe { GetAsyncKeyState(*vk as i32) } < 0).map(|vk| format!("{vk:#x}")).collect();
+        format!("tastiera [{}], ", held.join(" "))
+    };
+    #[cfg(not(feature = "diary-keys"))]
+    let keys = "";
+    format!("{keys}puntatore {},{}", p.x, p.y)
 }
 
 fn send(list: &[INPUT]) {

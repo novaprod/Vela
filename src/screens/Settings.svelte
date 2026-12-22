@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { quiet } from '../lib/api';
+  import { call, quiet } from '../lib/api';
   import { LAYOUTS, SOUND_PACKS, THEMES } from '../lib/catalog';
   import { languageNames } from '../lib/i18n';
   import { current, focus, focusFirst, onPad } from '../lib/nav';
@@ -38,12 +38,13 @@
   const s = $derived(vela.settings);
   const launchers = $derived([...vela.launchers].sort((a, b) => Number(b.installed) - Number(a.installed) || b.games - a.games));
 
+  const readGameBar = () => void quiet<boolean>('game_bar').then((v) => (guideFree = v === undefined ? null : !v));
   const inside = () => !!current()?.closest('.content');
   onMount(() => {
     void quiet<Sound>('sound').then((v) => (sound = v ?? null));
     void quiet<Output[]>('outputs').then((v) => (outputs = v ?? []));
     void quiet<number | null>('brightness').then((v) => (light = v ?? null));
-    void quiet<boolean>('game_bar').then((v) => (guideFree = v === undefined ? null : !v));
+    readGameBar();
     // Left always leads back to the section you are in, never to the one that
     // happens to be beside.
     const back = (event: Event) => {
@@ -124,10 +125,20 @@
     };
   }
   function gameBar() {
-    guideFree = !guideFree;
-    if (guideFree) sounds.toggleOn();
-    else sounds.toggleOff();
-    void quiet('set_game_bar', { on: !guideFree });
+    const free = !guideFree;
+    call('set_game_bar', { on: !free }).then(
+      () => {
+        guideFree = free;
+        if (free) sounds.toggleOn();
+        else sounds.toggleOff();
+      },
+      // The Microsoft Store copy cannot change it: the page of Windows that can
+      // opens instead, and the switch is read again on the way back.
+      () => {
+        window.addEventListener('focus', readGameBar, { once: true });
+        void quiet('open_page', { page: 'gamebar' });
+      },
+    );
   }
   async function add() {
     const title = await quiet<string | null>('add_game');

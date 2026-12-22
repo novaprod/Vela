@@ -6,7 +6,7 @@ use std::{
     sync::atomic::{AtomicIsize, Ordering},
 };
 use windows::{
-    core::{GUID, HSTRING, PCWSTR, PWSTR},
+    core::{GUID, HSTRING, PWSTR},
     Win32::{
         Foundation::{BOOL, CloseHandle, HWND, LPARAM, RECT, SIZE, WPARAM},
         Graphics::{
@@ -19,7 +19,7 @@ use windows::{
         },
         UI::{
             Shell::{
-                BHID_EnumItems, IEnumShellItems, IShellItem, IShellItem2, IShellItemImageFactory, SHCreateItemFromParsingName, ShellExecuteW, SIGDN, SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING,
+                BHID_EnumItems, IEnumShellItems, IShellItem, IShellItem2, IShellItemImageFactory, SHCreateItemFromParsingName, SIGDN, SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING,
                 PropertiesSystem::{IPropertyStore, PSGetPropertyKeyFromName, SHGetPropertyStoreForWindow, PROPERTYKEY},
                 SIIGBF_ICONONLY,
             },
@@ -195,20 +195,69 @@ pub fn resolve(parsing_name: &str) -> Option<Link> {
 
 /// Opens a link, a file or a `shell:AppsFolder` item, like a double click.
 pub fn open(target: &str) -> bool {
-    com();
-    let result = unsafe { ShellExecuteW(None, &HSTRING::from("open"), &HSTRING::from(target), None, None, SW_SHOWNORMAL) };
-    result.0 as usize > 32
+    start(target, "", "")
 }
 
 /// Opens a program with arguments, like the uninstall line Windows keeps. The
 /// shell asks for the administrator itself when the program needs one.
 pub fn open_command(program: &str, args: &str) -> bool {
+    start(program, args, "")
+}
+
+/// Hands something to Windows to open. An empty folder means Vela's own.
+#[cfg(not(feature = "store"))]
+fn start(target: &str, args: &str, dir: &str) -> bool {
+    use windows::{core::PCWSTR, Win32::UI::Shell::ShellExecuteW};
     com();
-    let result = unsafe {
-        let params = HSTRING::from(args);
-        ShellExecuteW(None, &HSTRING::from("open"), &HSTRING::from(program), PCWSTR(params.as_ptr()), None, SW_SHOWNORMAL)
-    };
+    let (target, args, dir) = (HSTRING::from(target), HSTRING::from(args), HSTRING::from(dir));
+    let dir = if dir.is_empty() { PCWSTR::null() } else { PCWSTR(dir.as_ptr()) };
+    let result = unsafe { ShellExecuteW(None, &HSTRING::from("open"), &target, PCWSTR(args.as_ptr()), dir, SW_SHOWNORMAL) };
     result.0 as usize > 32
+}
+
+/// Whatever a Store app starts by itself stays inside its package: Steam and
+/// the games would write their saves in a private folder that disappears with
+/// Vela. So the desktop is asked to open it, as if the player had clicked there.
+/// When there is no desktop to ask, nothing is started at all.
+#[cfg(feature = "store")]
+pub fn start(target: &str, args: &str, dir: &str) -> bool {
+    use windows::{
+        core::{Interface, BSTR, VARIANT},
+        Win32::{
+            System::Com::{CoCreateInstance, IDispatch, IServiceProvider, CLSCTX_LOCAL_SERVER},
+            UI::Shell::{IShellBrowser, IShellDispatch2, IShellFolderViewDual, IShellWindows, SID_STopLevelBrowser, ShellWindows, SVGIO_BACKGROUND, SWC_DESKTOP, SWFO_NEEDDISPATCH},
+        },
+    };
+    if !can_open(target) {
+        return false;
+    }
+    com();
+    let asked = || -> windows::core::Result<()> {
+        unsafe {
+            let windows: IShellWindows = CoCreateInstance(&ShellWindows, None, CLSCTX_LOCAL_SERVER)?;
+            let mut hwnd = 0;
+            let desktop = windows.FindWindowSW(&VARIANT::from(0), &VARIANT::default(), SWC_DESKTOP, &mut hwnd, SWFO_NEEDDISPATCH)?;
+            let browser: IShellBrowser = desktop.cast::<IServiceProvider>()?.QueryService(&SID_STopLevelBrowser)?;
+            let background: IDispatch = browser.QueryActiveShellView()?.GetItemObject(SVGIO_BACKGROUND)?;
+            let shell: IShellDispatch2 = background.cast::<IShellFolderViewDual>()?.Application()?.cast()?;
+            // What opens may come in front, as it would from Vela itself.
+            let _ = AllowSetForegroundWindow(ASFW_ANY);
+            shell.ShellExecute(&BSTR::from(target), &VARIANT::from(args), &VARIANT::from(dir), &VARIANT::from("open"), &VARIANT::from(SW_SHOWNORMAL.0))
+        }
+    };
+    asked().is_ok()
+}
+
+/// The desktop never says whether it managed to open something, so what surely
+/// cannot open is found before asking.
+#[cfg(feature = "store")]
+fn can_open(target: &str) -> bool {
+    match target.split_once(':') {
+        Some((drive, _)) if drive.len() == 1 => Path::new(target).exists(),
+        Some(("shell", _)) => true,
+        Some((scheme, _)) => winreg::RegKey::predef(winreg::enums::HKEY_CLASSES_ROOT).open_subkey(scheme).is_ok_and(|k| k.get_raw_value("URL Protocol").is_ok()),
+        None => Path::new(target).exists(),
+    }
 }
 
 // ---- windows ------------------------------------------------------------------
@@ -558,6 +607,18 @@ impl Handle {
 mod tests {
     use super::*;
     use windows::core::w;
+
+    /// Run from inside a package: the file must be where every program sees it.
+    #[test]
+    #[cfg(feature = "store")]
+    #[ignore = "opens a program through the desktop"]
+    fn what_a_store_app_opens_is_outside_its_package() {
+        let out = std::env::var("VELA_OUTSIDE").unwrap();
+        assert!(start(r"C:\Windows\System32\cmd.exe", &format!("/c cd > \"{out}\""), r"C:\Windows"));
+        assert!(can_open("https://example.org") && can_open("ms-settings:display") && can_open("shell:AppsFolder\\One!App"));
+        assert!(!can_open("nobody-has-this:1") && !can_open(r"C:\nothing\here.exe"));
+        std::thread::sleep(std::time::Duration::from_secs(2));
+    }
 
     #[test]
     fn small_icons_lose_their_empty_frame() {

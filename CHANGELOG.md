@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.2
+
+- A diagnostic aid no longer looks at which keyboard keys are held. It never wrote or sent anything unless a file was made by hand to turn it on, but it did not belong in a published version.
+- Vela can also be packaged for the Microsoft Store, which signs it and keeps it up to date. The GitHub version stays as it is.
+
 ## 1.9.1
 
 - An update waits for the game you are playing to end before it installs.
